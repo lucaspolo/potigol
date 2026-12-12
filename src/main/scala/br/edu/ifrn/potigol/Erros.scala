@@ -30,6 +30,8 @@
  */
 
 package br.edu.ifrn.potigol
+import java.io.FileNotFoundException
+
 import scala.util.matching.Regex
 
 object Erros {
@@ -136,8 +138,24 @@ object Erros {
     traduzir(erro)
   }
 
+  private[this] val numeroInvalido: Regex = """(?s)For input string: "(.*)".*""".r
+
   def execucao(erro: Throwable): String = erro match {
     case ErroExecucao(mensagem) => mensagem
+    case e: ArithmeticException if String.valueOf(e.getMessage).contains("zero") => "Divisão por zero."
+    // A mensagem do MatchError termina com ' (of class ...)'
+    case e: MatchError =>
+      s"Nenhum 'caso' do 'escolha' serve para o valor ${e.getMessage.split(""" \(of class """).head}."
+    case _: StackOverflowError =>
+      "Uma função chamou a si mesma vezes demais.\nSerá que falta o caso em que ela para?"
+    case _: OutOfMemoryError => "O programa precisou de mais memória do que a disponível."
+    case _: NullPointerException => "Um valor 'nulo' foi usado como se existisse."
+    // Também cobre falta de permissão; o motivo vem entre parênteses, no idioma do sistema
+    case e: FileNotFoundException => s"Não consegui abrir o arquivo '${e.getMessage.split(" \\(").head}'."
+    case e: NumberFormatException => e.getMessage match {
+      case numeroInvalido(valor) => s"'$valor' não é um número válido."
+      case _                     => "Valor não é um número válido."
+    }
     case _ => s"${erro.getClass.getSimpleName}: ${erro.getLocalizedMessage}"
   }
 }

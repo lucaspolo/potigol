@@ -10,7 +10,7 @@ class TesteErrosExecucao extends ProgramaSuite {
   }
 
   test("mostra a linha do programa em que o erro aconteceu") {
-    verificarErro("escreva \"ok\"\n\na = 0\nescreva 10 div a", "", 4)
+    verificarErro("escreva \"ok\"\n\na = 0\nescreva 10 div a", "Divisão por zero.", 4)
   }
 
   test("mostra a linha dentro da função, e não a da chamada") {
@@ -19,14 +19,14 @@ class TesteErrosExecucao extends ProgramaSuite {
         |  b = a + 1
         |  10 div a
         |fim
-        |escreva f(0)""".stripMargin, "", 3)
+        |escreva f(0)""".stripMargin, "Divisão por zero.", 3)
   }
 
   test("mostra a linha dentro de uma função anônima") {
     verificarErro(
       """a = [1, 0]
         |escreva a.mapeie(x =>
-        |  10 div x)""".stripMargin, "", 3)
+        |  10 div x)""".stripMargin, "Divisão por zero.", 3)
   }
 
   test("o que o programa imprimiu antes do erro é mantido") {
@@ -51,5 +51,32 @@ class TesteErrosExecucao extends ProgramaSuite {
       "escreva \"a\".cauda.cauda"      -> "Um texto vazio não tem 'cauda'.")
   ) test(codigo.replace("\n", "; ")) {
     verificarErro(codigo, mensagem, codigo.count(_ == '\n') + 1)
+  }
+
+  test("nenhum caso do escolha combina") {
+    verificarErro(
+      """a = [1, 2]
+        |escolha a
+        |  caso [] => escreva "vazia"
+        |fim""".stripMargin,
+      "Nenhum 'caso' do 'escolha' serve para o valor [1, 2].", 2)
+  }
+
+  test("recursão sem caso de parada") {
+    verificarErro("f(n: Inteiro): Inteiro = 1 + f(n + 1)\nescreva f(1)",
+      "Uma função chamou a si mesma vezes demais.\nSerá que falta o caso em que ela para?", 1)
+  }
+
+  test("arquivo que não existe") {
+    verificarErro("escreva Arquivo.leia(\"nao_existe.txt\")",
+      "Não consegui abrir o arquivo 'nao_existe.txt'.", 1)
+  }
+
+  test("valor nulo") {
+    verificarErro("a: Texto = nulo\nescreva a.length", "Um valor 'nulo' foi usado como se existisse.", 2)
+  }
+
+  test("erro sem tradução mostra o tipo e a mensagem originais") {
+    assertEquals(Erros.execucao(new IllegalStateException("detalhe")), "IllegalStateException: detalhe")
   }
 }
