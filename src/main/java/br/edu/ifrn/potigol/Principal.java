@@ -54,10 +54,15 @@ public class Principal {
     private static final int saidaMinima = -1;
 
     public static String test(final String code, final String input) {
-        final Listener listener = getListnerFromString(code);
-        final String saida = listener.getSaida();
+        final Compilador compilador = new Compilador(false, false);
+        final String saida;
+        try {
+            saida = getListnerFromString(code).getSaida();
+        } catch (final ErroSintaxe e) {
+            compilador.mostrarErroSintaxe(e, code, false);
+            return "";
+        }
         if (saida.trim().length() > saidaMinima) {
-            final Compilador compilador = new Compilador(false, false);
             return compilador.executar(saida, code, false,
                     "val $output = new java.io.ByteArrayOutputStream;\n"
                             + "val $input = new java.io.ByteArrayInputStream(\"\"\""
@@ -83,14 +88,17 @@ public class Principal {
                     System.out.print("Aguarde...");
                 }
 
-                final Listener listener = getListner(arq);
-                final String saida = listener.getSaida();
-
-                if (saida.trim().length() > saidaMinima) {
-                    final boolean debug = argument(argList, "-d");
-                    final Compilador compilador = new Compilador(debug, wait);
-                    final boolean color = argument(argList, "-c");
-                    compilador.executar(saida, lerArquivo(arq), color, "", "");
+                final String codigo = lerArquivo(arq);
+                final boolean debug = argument(argList, "-d");
+                final boolean color = argument(argList, "-c");
+                final Compilador compilador = new Compilador(debug, wait);
+                try {
+                    final String saida = getListnerFromString(codigo).getSaida();
+                    if (saida.trim().length() > saidaMinima) {
+                        compilador.executar(saida, codigo, color, "", "");
+                    }
+                } catch (final ErroSintaxe e) {
+                    compilador.mostrarErroSintaxe(e, codigo, color);
                 }
             } catch (final IOException e) {
                 System.err.println("Erro: Arquivo " + arq + " não encontrado.");
@@ -105,10 +113,16 @@ public class Principal {
 
     private static Listener getListnerFromString(final String file) {
         final CharStream input = CharStreams.fromString(file);
+        final DetectorErroSintaxe detector = new DetectorErroSintaxe();
         final potigolLexer lexer = new potigolLexer(input);
+        lexer.removeErrorListeners();
+        lexer.addErrorListener(detector);
         final CommonTokenStream tokens = new CommonTokenStream(lexer);
         final potigolParser parser = new potigolParser(tokens);
+        parser.removeErrorListeners();
+        parser.addErrorListener(detector);
         final ParseTree tree = parser.prog();
+        detector.verificarFim(parser);
         final ParseTreeWalker walker = new ParseTreeWalker();
         final Listener listener = new Listener();
         walker.walk(listener, tree);

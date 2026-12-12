@@ -101,15 +101,24 @@ class Compilador(val debug: Boolean = false, wait: Boolean = false) {
       val err = partes(2)
       val linha = partes(1).split(SPACE)(1).toInt
       val linhaPotigol = code.split(NL).take(linha - 1).reverse.dropWhile(!_.trim.startsWith("/*Codigo")).headOption.getOrElse("1").dropWhile { x => !x.isDigit }.takeWhile { x => x.isDigit }.toInt
-      val msg = Erros.traduzir(erro)
-      imprimirCodigo(codigoPotigol.split(NL).toList
-        .zipWithIndex.map { case (linha, numero) => if (cor && numero == linhaPotigol - 1) "\u001b[31m" + linha + "\u001b[37m" else linha }.slice(linhaPotigol - 3, linhaPotigol - 3 + 5).mkString(NL), Math.max(linhaPotigol - 3, 0))
-      NL + msg + NL + "linha: " + linhaPotigol
+      mensagemErro(Erros.traduzir(erro), linhaPotigol, codigoPotigol, cor)
     }
     else {
       ""
     }
   }
+
+  def mostrarErroSintaxe(erro: ErroSintaxe, codigoPotigol: String, cor: Boolean): Unit = {
+    if (wait) clean()
+    println(mensagemErro(erro.getMessage, erro.getLinha, codigoPotigol, cor))
+  }
+
+  private def mensagemErro(msg: String, linhaPotigol: Int, codigoPotigol: String, cor: Boolean): String = {
+    imprimirCodigo(codigoPotigol.split(NL).toList
+      .zipWithIndex.map { case (linha, numero) => if (cor && numero == linhaPotigol - 1) "\u001b[31m" + linha + "\u001b[37m" else linha }.slice(linhaPotigol - 3, linhaPotigol - 3 + 5).mkString(NL), Math.max(linhaPotigol - 3, 0))
+    NL + msg + NL + "linha: " + linhaPotigol
+  }
+
   def imprimirCodigo(code: String, inicio: Int = 0): Unit = {
     val linhas = code.split(NL)
     println()
