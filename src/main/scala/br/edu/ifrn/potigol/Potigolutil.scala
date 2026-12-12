@@ -84,14 +84,19 @@ object Potigolutil {
     def junte(separador: Texto = ""): Texto = _lista.mkString(separador)
     def junte(inicio: Texto, separador: Texto, fim: Texto): Texto = _lista.mkString(inicio, separador, fim)
     def tamanho: Inteiro = _lista.length
-    // Posições em Potigol começam em 1; as negativas contam a partir do fim
-    protected def indice(posicao: Int): Int = if (posicao > 0) posicao - 1 else tamanho + posicao
-    def get(a: Int): T = apply(indice(a))
+    protected def naPosicao[A](posicao: Int)(acesso: Int => A): A =
+      ErroExecucao.naPosicao("lista", posicao, tamanho)(acesso)
+    protected def naoVazia(parte: Texto): Unit =
+      if (_lista.isEmpty) throw ErroExecucao(s"Uma lista vazia não tem '$parte'.")
+    def get(a: Int): T = naPosicao(a)(apply)
     def posicao(elem: T): Inteiro = _lista.indexOf(elem, 0) + 1
-    def cabeca: T = _lista.head
+    def cabeca: T = { naoVazia("cabeça"); _lista.head }
     def contem(a: T): Lógico = _lista.contains(a)
-    def ultimo: T = _lista.last
-    def injete(f: (T, T) => T): T = _lista.reduceLeft(f)
+    def ultimo: T = { naoVazia("último"); _lista.last }
+    def injete(f: (T, T) => T): T = {
+      if (_lista.isEmpty) throw ErroExecucao("'injete' em uma lista vazia precisa de um valor inicial.")
+      _lista.reduceLeft(f)
+    }
     def injete[A](neutro: A)(f: (A, T) => A): A = _lista.foldLeft(neutro)(f)
     def reduza(f: (T, T) => T): T = injete(f)
     def reduza[A](neutro: A)(f: (A, T) => A): A = injete(neutro)(f)
@@ -115,7 +120,7 @@ object Potigolutil {
   }
 
   class Lista[T](val _lista: List[T]) extends IndexedSeq[T] with Colecao[T] {
-    def cauda: Lista[T] = Lista(_lista.tail)
+    def cauda: Lista[T] = { naoVazia("cauda"); Lista(_lista.tail) }
     def ordene(implicit ord: Ordering[T]): Lista[T] = Lista(_lista.sorted(ord))
     def ordene(menor_que: (T, T) => Lógico): Lista[T] = Lista(_lista.sortWith(menor_que))
     def ordene[B](f: T => B)(implicit ord: Ordering[B]): Lista[T] = Lista(_lista.sortBy(f)(ord))
@@ -136,7 +141,7 @@ object Potigolutil {
     def zip[A](outra: Colecao[A]): Lista[(T, A)] = Lista(this._lista.zip(outra._lista))
     def zip(outra: Texto): Lista[(T, Caractere)] = Lista(this._lista.zip(outra))
     def atualize(posicao: Int, valor: T): Lista[T] = {
-      Lista(_lista.updated(indice(posicao), valor))
+      Lista(naPosicao(posicao)(_lista.updated(_, valor)))
     }
     def atualize(posicao: Int, valor: T => T): Lista[T] = {
       atualize(posicao, valor(get(posicao)))
@@ -214,7 +219,7 @@ object Potigolutil {
 
   case class Vetor[T](_lista: MSeq[T]) extends scala.collection.mutable.IndexedSeq[T] with Colecao[T] {
     override def update(ind: Int, elem: T): Unit = { _lista.update(ind, elem) }
-    def cauda: Vetor[T] = Vetor(_lista.tail)
+    def cauda: Vetor[T] = { naoVazia("cauda"); Vetor(_lista.tail) }
     def inverta: Vetor[T] = Vetor(_lista.reverse)
     def ordene(implicit ord: Ordering[T]): Vetor[T] = Vetor(_lista.sorted)
     def ordene(menor_que: (T, T) => Lógico): Vetor[T] = Vetor(_lista.sortWith(menor_que))
@@ -233,7 +238,7 @@ object Potigolutil {
     def zip[A](outra: Colecao[A]): Vetor[(T, A)] = Vetor(this._lista.zip(outra._lista))
     def zip(outra: Texto): Vetor[(T, Caractere)] = Vetor(this._lista.zip(outra))
     def atualize(posicao: Int, valor: T): Vetor[T] = {
-      _lista.update(indice(posicao), valor)
+      naPosicao(posicao)(_lista.update(_, valor))
       this
     }
   }
@@ -247,7 +252,9 @@ object Potigolutil {
       if (_lista == null) 0 else
         intRE.findPrefixOf(_lista).getOrElse(ZERO).toInt
     }
-    def get(a: Int): Caractere = if (a > 0) _lista(a - 1) else _lista(tamanho + a)
+    private[this] def naoVazio(parte: Texto): Unit =
+      if (_lista.isEmpty) throw ErroExecucao(s"Um texto vazio não tem '$parte'.")
+    def get(a: Int): Caractere = ErroExecucao.naPosicao("texto", a, tamanho)(_lista.charAt)
     def posicao(elem: Caractere): Inteiro = _lista.indexOf(elem, 0) + 1
     @deprecated("Use 'real'", "0.9.4") def para_numero: Real = real
     def maiusculo: Texto = _lista.toUpperCase()
@@ -257,9 +264,9 @@ object Potigolutil {
       if (b.isEmpty || f(a, b.head.head)) Lista(List(a)) :: b else (a :: b.head) :: b.tail
     }.map(_.junte()))
     def contem(a: Caractere): Lógico = _lista.contains(a)
-    def cabeca: Caractere = _lista.head
-    def ultimo: Caractere = _lista.last
-    def cauda: Texto = _lista.tail
+    def cabeca: Caractere = { naoVazio("cabeça"); _lista.head }
+    def ultimo: Caractere = { naoVazio("último"); _lista.last }
+    def cauda: Texto = { naoVazio("cauda"); _lista.tail }
     def tamanho: Inteiro = _lista.length
     def inverta: Texto = _lista.reverse
     def filtre(a: Caractere => Lógico): Texto = _lista.filter(a)

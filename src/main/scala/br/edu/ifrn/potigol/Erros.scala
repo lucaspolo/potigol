@@ -136,6 +136,8 @@ object Erros {
     traduzir(erro)
   }
 
-  def execucao(erro: Throwable): String =
-    s"${erro.getClass.getSimpleName}: ${erro.getLocalizedMessage}"
+  def execucao(erro: Throwable): String = erro match {
+    case ErroExecucao(mensagem) => mensagem
+    case _ => s"${erro.getClass.getSimpleName}: ${erro.getLocalizedMessage}"
+  }
 }
