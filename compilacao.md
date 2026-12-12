@@ -19,6 +19,13 @@
   ```
  - Os arquivos gerados estarão na pasta '/jar'.
 
+### Executando os testes
+
+- Executar o comando abaixo na raiz do projeto:
+  ```sh
+  ./sbt test
+  ```
+
 ### Gerando projeto para o Eclipse
 
 - Executar o comando abaixo na raiz do projeto:

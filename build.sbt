@@ -25,8 +25,16 @@ libraryDependencies ++= Seq(
   // scala-library é gerenciado pelo sbt via scalaVersion; não é necessário declarar explicitamente
   ("org.scala-lang" % "scala-compiler" % "2.13.16")
     .exclude("org.scala-lang.modules", "scala-xml_2.13"),
-  "org.scala-lang" % "scala-reflect"  % "2.13.16"
+  "org.scala-lang" % "scala-reflect"  % "2.13.16",
+  "org.scalameta" %% "munit"          % "1.3.6" % Test
 )
+
+// O Eval descobre o classpath do compilador percorrendo URLClassLoaders, então os
+// testes precisam rodar dentro do sbt (sem fork) e com todas as classes no mesmo loader
+Test / fork := false
+Test / classLoaderLayeringStrategy := ClassLoaderLayeringStrategy.Flat
+// M.nextVar numera as variáveis geradas com um contador estático, sem sincronização
+Test / parallelExecution := false
 
 // Plugins
 enablePlugins(Antlr4Plugin, GraalVMNativeImagePlugin)
