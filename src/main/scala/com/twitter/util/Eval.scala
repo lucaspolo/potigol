@@ -104,6 +104,11 @@ class Eval(target: Option[File]) {
               new FilesystemResolver(new File(path))
             })))
 
+  /**
+   * Hook to rewrite the bytecode of each compiled class before it is loaded.
+   */
+  protected def transformClass(bytes: Array[Byte]): Array[Byte] = bytes
+
   private[this] val STYLE_INDENT = 2
   private[this] lazy val compiler = new StringCompiler(STYLE_INDENT, target)
 
@@ -498,7 +503,14 @@ class Eval(target: Option[File]) {
      * Class loader for finding classes compiled by this StringCompiler.
      * After each reset, this class loader will not be able to find old compiled classes.
      */
-    var classLoader = new AbstractFileClassLoader(target, this.getClass.getClassLoader)
+    var classLoader = newClassLoader()
+
+    private def newClassLoader() = new AbstractFileClassLoader(target, this.getClass.getClassLoader) {
+      override def classBytes(name: String): Array[Byte] = {
+        val bytes = super.classBytes(name)
+        if (bytes.isEmpty) bytes else transformClass(bytes)
+      }
+    }
 
     def reset(): Unit = {
       targetDir match {
@@ -513,7 +525,7 @@ class Eval(target: Option[File]) {
       }
       cache.clear()
       reporter.reset()
-      classLoader = new AbstractFileClassLoader(target, this.getClass.getClassLoader)
+      classLoader = newClassLoader()
     }
 
     object Debug {

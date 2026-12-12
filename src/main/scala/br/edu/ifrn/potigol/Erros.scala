@@ -135,4 +135,7 @@ object Erros {
   def texto(erro: String): String = {
     traduzir(erro)
   }
+
+  def execucao(erro: Throwable): String =
+    s"${erro.getClass.getSimpleName}: ${erro.getLocalizedMessage}"
 }

@@ -32,6 +32,7 @@
 package br.edu.ifrn.potigol
 
 import scala.util.{ Failure, Success, Try }
+import scala.util.control.NonFatal
 
 import com.twitter.util.Eval
 
@@ -39,6 +40,9 @@ class Compilador(val debug: Boolean = false, wait: Boolean = false) {
   val NL = "\n"
   val SPACE = " "
   val COLON = ": "
+
+  // O Eval escreve 'class ... {' e 'def apply() = {' antes do código
+  private val LINHAS_DO_EVAL = 2
 
   def clean(): Unit = {
     val back = "\b" * 10
@@ -59,12 +63,10 @@ class Compilador(val debug: Boolean = false, wait: Boolean = false) {
       avaliar(c) match {
         case Success(_) =>
           if (wait) clean()
-          Try { new Eval(None).apply[String](c) } match {
-            case Success(a) => a
-            case Failure(f) =>
-              println("*** Erro de execução ***\n" +
-                f.getStackTrace.apply(0).getClassName + COLON + f.getLocalizedMessage)
-              f.getLocalizedMessage
+          try novoEval(c).apply[String](c)
+          catch {
+            // Falta de memória e de pilha não são NonFatal, mas aqui vêm do programa
+            case e @ (NonFatal(_) | _: VirtualMachineError) => mostrarErroExecucao(e, codigoPotigol, cor)
           }
         case Failure(f) =>
           if (wait) clean()
@@ -77,6 +79,15 @@ class Compilador(val debug: Boolean = false, wait: Boolean = false) {
       }
     }
   }
+
+  private def novoEval(code: String): Eval = {
+    val linhas = new Linhas(code)
+    new Eval(None) {
+      override protected def transformClass(classe: Array[Byte]): Array[Byte] =
+        Linhas.traduza(classe, linha => linhas.linhaPotigol(linha - LINHAS_DO_EVAL))
+    }
+  }
+
   def avaliar(code: String): Try[Unit] = {
     Try {
       new Eval(None).check(code)
@@ -100,7 +111,7 @@ class Compilador(val debug: Boolean = false, wait: Boolean = false) {
     if (partes.size > 2) {
       val err = partes(2)
       val linha = partes(1).split(SPACE)(1).toInt
-      val linhaPotigol = code.split(NL).take(linha - 1).reverse.dropWhile(!_.trim.startsWith("/*Codigo")).headOption.getOrElse("1").dropWhile { x => !x.isDigit }.takeWhile { x => x.isDigit }.toInt
+      val linhaPotigol = new Linhas(code).linhaPotigol(linha)
       mensagemErro(Erros.traduzir(erro), linhaPotigol, codigoPotigol, cor)
     }
     else {
@@ -111,6 +122,16 @@ class Compilador(val debug: Boolean = false, wait: Boolean = false) {
   def mostrarErroSintaxe(erro: ErroSintaxe, codigoPotigol: String, cor: Boolean): Unit = {
     if (wait) clean()
     println(mensagemErro(erro.getMessage, erro.getLinha, codigoPotigol, cor))
+  }
+
+  private def mostrarErroExecucao(erro: Throwable, codigoPotigol: String, cor: Boolean): String = {
+    val msg = Erros.execucao(erro)
+    println("*** Erro de execução ***")
+    println(Linhas.emExecucao(erro.getStackTrace) match {
+      case Some(linha) => mensagemErro(msg, linha, codigoPotigol, cor)
+      case None        => msg
+    })
+    msg
   }
 
   private def mensagemErro(msg: String, linhaPotigol: Int, codigoPotigol: String, cor: Boolean): String = {
