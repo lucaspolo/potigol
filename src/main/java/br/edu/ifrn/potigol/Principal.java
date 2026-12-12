@@ -34,7 +34,6 @@ import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
 import java.util.List;
@@ -78,7 +77,13 @@ public class Principal {
         if (args.length == 0) {
             System.out.println("Potigol versao " + versao
                     + " Copyright (C) 2015-2025 Leonardo Lucena" + "\n\n"
-                    + "Uso: potigol [-c] [-w] [-d] [arquivo.poti]\n");
+                    + "Uso: potigol [-c] [-w] [-d] [arquivo.poti]\n"
+                    + "     potigol --verificar arquivo.poti\n");
+        } else if (Arrays.asList(args).contains("--verificar")) {
+            final int codigo = Verificador.executar(args);
+            if (codigo != 0) {
+                System.exit(codigo);
+            }
         } else {
             final String arq = args[args.length - 1];
             final List<String> argList = Arrays.asList(args);
@@ -111,7 +116,7 @@ public class Principal {
         return getListnerFromString(file);
     }
 
-    private static Listener getListnerFromString(final String file) {
+    static Listener getListnerFromString(final String file) {
         final CharStream input = CharStreams.fromString(file);
         final DetectorErroSintaxe detector = new DetectorErroSintaxe();
         final potigolLexer lexer = new potigolLexer(input);
@@ -130,23 +135,23 @@ public class Principal {
     }
 
     public static String lerArquivo(final String arq) throws IOException {
-        final Path path = Paths.get(arq);
-        final List<String> linhas = Files.readAllLines(path, StandardCharsets.UTF_8);
         final StringBuilder conteudo = new StringBuilder();
-        for (final String linha : linhas) {
-            if (linha.trim().startsWith("use")) {
-                final String s = linha.substring(3).replaceAll("\"", "").trim();
-                final File uso = new File(s);
-                if (uso.exists() && uso.isFile()) {
-                    conteudo.append(lerArquivo(s)).append('\n');
-                } else {
-                    conteudo.append(linha).append('\n');
-                }
-            } else {
-                conteudo.append(linha).append('\n');
-            }
+        for (final String linha : Files.readAllLines(Paths.get(arq), StandardCharsets.UTF_8)) {
+            conteudo.append(expandir(linha));
         }
         return conteudo.toString();
+    }
+
+    /** A própria linha ou, se ela for o 'use' de um arquivo, o conteúdo dele. */
+    static String expandir(final String linha) throws IOException {
+        if (linha.trim().startsWith("use")) {
+            final String s = linha.substring(3).replaceAll("\"", "").trim();
+            final File uso = new File(s);
+            if (uso.exists() && uso.isFile()) {
+                return lerArquivo(s) + '\n';
+            }
+        }
+        return linha + '\n';
     }
 
     private Principal() {

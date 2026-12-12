@@ -41,6 +41,12 @@ com ````-XX:TieredStopAtLevel=4````.
 
 Exemplos: https://github.com/potigol/Potigol/wiki/jogos
 
+## Verificar sem executar
+
+````potigol --verificar arquivo.poti```` mostra todos os erros do programa sem executá-lo. Com ````-```` no
+lugar do arquivo, o programa é lido da entrada padrão. O código de saída é 0 se não há erros, 1 se há e 2 se
+não foi possível ler o programa.
+
 ## Números
 
 Um `Inteiro` vai de -2147483648 a 2147483647. Quando uma conta passa desse limite o programa continua, mas
