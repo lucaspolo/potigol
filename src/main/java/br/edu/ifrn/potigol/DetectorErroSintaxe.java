@@ -25,7 +25,7 @@ public class DetectorErroSintaxe extends BaseErrorListener {
         if (offendingSymbol instanceof Token) {
             throw erro((Parser) recognizer, (Token) offendingSymbol);
         }
-        throw new ErroSintaxe(line, "Eu não reconheço o símbolo '"
+        throw new ErroSintaxe(line, charPositionInLine + 1, "Eu não reconheço o símbolo '"
                 + simbolo((potigolLexer) recognizer) + "'.");
     }
 
@@ -39,14 +39,18 @@ public class DetectorErroSintaxe extends BaseErrorListener {
 
     private static ErroSintaxe erro(final Parser parser, final Token token) {
         if (token.getType() != Token.EOF) {
-            return new ErroSintaxe(token.getLine(),
+            return erro(token,
                     "Eu não esperava encontrar '" + token.getText() + "' aqui.");
         }
         String mensagem = "O programa terminou antes do esperado.";
         if (esperaFim(parser)) {
             mensagem += "\nSerá que falta um 'fim'?";
         }
-        return new ErroSintaxe(ultimaLinha(parser.getInputStream(), token), mensagem);
+        return erro(ultimoToken(parser.getInputStream(), token), mensagem);
+    }
+
+    private static ErroSintaxe erro(final Token token, final String mensagem) {
+        return new ErroSintaxe(token.getLine(), token.getCharPositionInLine() + 1, mensagem);
     }
 
     private static boolean esperaFim(final Parser parser) {
@@ -55,12 +59,12 @@ public class DetectorErroSintaxe extends BaseErrorListener {
     }
 
     // O fim do arquivo fica depois da última linha, que pode ser só comentário
-    private static int ultimaLinha(final TokenStream tokens, final Token eof) {
+    private static Token ultimoToken(final TokenStream tokens, final Token eof) {
         int i = eof.getTokenIndex() - 1;
         while (i >= 0 && tokens.get(i).getChannel() != Token.DEFAULT_CHANNEL) {
             i--;
         }
-        return i >= 0 ? tokens.get(i).getLine() : eof.getLine();
+        return i >= 0 ? tokens.get(i) : eof;
     }
 
     private static String simbolo(final potigolLexer lexer) {

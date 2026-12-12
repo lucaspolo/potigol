@@ -347,6 +347,7 @@ public class Listener extends potigolBaseListener {
             final int nomes, final int valores) {
         if (nomes != valores) {
             throw new ErroSintaxe(ctx.getStart().getLine(),
+                    ctx.getStart().getCharPositionInLine() + 1,
                     "São " + nomes + " nomes para " + valores + " valores.\n"
                             + "Cada nome precisa de exatamente um valor.");
         }

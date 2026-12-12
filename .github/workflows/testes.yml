@@ -54,3 +54,8 @@ jobs:
             if ("$saida" -ne "IFRN") { throw "Saída inesperada: $saida" }
           }
           Get-Item jar\potigol-*.jsa -ErrorAction Stop
+      - name: Código de saída do lançador
+        run: |
+          "escreva xis" | .\jar\potigol.bat --verificar --json - | ConvertFrom-Json -ErrorAction Stop
+          if ($LASTEXITCODE -ne 1) { throw "Código de saída: $LASTEXITCODE" }
+          exit 0

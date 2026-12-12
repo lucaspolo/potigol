@@ -78,6 +78,24 @@ class TesteVerificar extends munit.FunSuite {
     assertEquals(verificar(arquivo)(), Resultado(2, "", s"Erro: Não consegui ler o arquivo $arquivo."))
   }
 
+  for (
+    (caso, codigo, esperado) <- List(
+      ("sem erros", "escreva 1", """{"problemas": []}"""),
+      ("erros de tipo", "escreva xis\nescreva ipsilon",
+        """{"problemas": [{"linha": 1, "mensagem": "Valor 'xis' não declarado."}, """ +
+          """{"linha": 2, "mensagem": "Valor 'ipsilon' não declarado."}]}"""),
+      ("erro de sintaxe com a coluna", "a = 1\nb = (a + )",
+        """{"problemas": [{"linha": 2, "coluna": 10, "mensagem": "Eu não esperava encontrar ')' aqui."}]}"""),
+      ("símbolo desconhecido com aspas", "a = 1 \"",
+        """{"problemas": [{"linha": 1, "coluna": 7, "mensagem": "Eu não reconheço o símbolo '\"'."}]}"""),
+      ("fim do programa na coluna da última palavra", "se 1 > 0 então\n  escreva 1",
+        """{"problemas": [{"linha": 2, "coluna": 11, "mensagem": "O programa terminou antes do esperado.""" +
+          """\nSerá que falta um 'fim'?"}]}"""))
+  ) test(s"--json: $caso") {
+    val acentosEscapados = esperado.flatMap(c => if (c > '~') f"\\u${c.toInt}%04x" else c.toString)
+    assertEquals(verificar("--json", "-")(codigo), Resultado(if (caso == "sem erros") 0 else 1, acentosEscapados))
+  }
+
   test("sem arquivo mostra o uso") {
     val resultado = verificar()()
     assertEquals(resultado.codigo, 2)

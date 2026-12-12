@@ -47,6 +47,13 @@ Exemplos: https://github.com/potigol/Potigol/wiki/jogos
 lugar do arquivo, o programa é lido da entrada padrão. O código de saída é 0 se não há erros, 1 se há e 2 se
 não foi possível ler o programa.
 
+Para editores e outras ferramentas, ````--verificar --json```` escreve os erros em JSON. A coluna só aparece
+nos erros de sintaxe:
+
+```json
+{"problemas": [{"linha": 2, "coluna": 10, "mensagem": "Eu n\u00e3o esperava encontrar ')' aqui."}]}
+```
+
 ## Números
 
 Um `Inteiro` vai de -2147483648 a 2147483647. Quando uma conta passa desse limite o programa continua, mas

@@ -78,7 +78,7 @@ public class Principal {
             System.out.println("Potigol versao " + versao
                     + " Copyright (C) 2015-2025 Leonardo Lucena" + "\n\n"
                     + "Uso: potigol [-c] [-w] [-d] [arquivo.poti]\n"
-                    + "     potigol --verificar arquivo.poti\n");
+                    + "     potigol --verificar [--json] arquivo.poti\n");
         } else if (Arrays.asList(args).contains("--verificar")) {
             final int codigo = Verificador.executar(args);
             if (codigo != 0) {
