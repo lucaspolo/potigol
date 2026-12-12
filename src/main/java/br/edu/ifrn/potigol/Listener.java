@@ -469,7 +469,8 @@ public class Listener extends potigolBaseListener {
     public void exitMembros(final MembrosContext ctx) {
         final List<ParseTree> cstr = new ArrayList<>();
         final List<ParseTree> elem = new ArrayList<>();
-        for (ParseTree child : ctx.children) {
+        for (int i = 0; i < ctx.getChildCount(); i++) {
+            final ParseTree child = ctx.getChild(i);
             if (child.getClass().equals(DclContext.class)
                     || child.getClass().equals(Dcl_varContext.class)) {
                 cstr.add(child);
