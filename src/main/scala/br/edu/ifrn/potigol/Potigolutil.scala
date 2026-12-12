@@ -178,6 +178,14 @@ object Potigolutil {
     def mutável[A]: (Inteiro, => A) => Vetor[A] = mutavel
   }
 
+  // Padrão 'cabeça::cauda'. O $ evita conflito com um tipo Cons do programa,
+  // já que não é aceito em identificadores Potigol.
+  object $Cons {
+    def unapply[A](lista: Lista[A]): Option[(A, Lista[A])] = {
+      if (lista._lista.isEmpty) None else Some((lista.cabeca, lista.cauda))
+    }
+  }
+
   object Matriz {
     def apply[A]: (Inteiro, Inteiro, => A) => Matriz[A] = imutavel
     def mutavel[A](x: Inteiro, y: Inteiro, valor: => A): Vetor[Vetor[A]] = {

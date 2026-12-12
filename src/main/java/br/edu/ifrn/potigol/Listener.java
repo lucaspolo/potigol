@@ -194,16 +194,11 @@ public class Listener extends potigolBaseListener {
         data.setValue(ctx, resposta);
     }
 
-    @Override // TODO: Refatorar, casamento de padroes
+    @Override
     public void exitCaso(final CasoContext ctx) {
         final String exp = data.getValue(ctx.padrao());
         final String cond = data.getOrElse(ctx.expr());
-        String exps = data.getValue(ctx.exprlist());
-        if (exp.contains("@")) {
-            String var = exp.substring(0, exp.indexOf("@"));
-            var = var.substring(var.lastIndexOf(",")+1).trim();
-            exps = exps.replaceAll(var, "Lista(" + var + ".toList)");
-        }
+        final String exps = data.getValue(ctx.exprlist());
         final String resposta = "case " + exp + K.guarda(cond) + K.ARROW + exps;
         data.setValue(ctx, resposta);
     }
@@ -231,8 +226,8 @@ public class Listener extends potigolBaseListener {
 
     @Override
     public void exitPadrao_cons(Padrao_consContext ctx) {
-        final String ids = data.getValues(ctx.padrao()).stream().reduce((a,b) -> a + ", " + b).get();
-        final String s = "Lista(" + ids + " @ _* )";
+        final List<String> padroes = data.getValues(ctx.padrao());
+        final String s = M.padraoCons(padroes);
         data.setValue(ctx, s);
     }
 

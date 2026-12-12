@@ -102,6 +102,15 @@ public final class M {
         return K.exp(exp) + " match " + K.bloco(corpo.toString());
     }
 
+    public static String padraoCons(final List<String> padroes) {
+        final int ultimo = padroes.size() - 1;
+        String resposta = padroes.get(ultimo);
+        for (int i = ultimo - 1; i >= 0; i--) {
+            resposta = "$Cons" + K.param(padroes.get(i) + K.VIRGULA + resposta);
+        }
+        return resposta;
+    }
+
     public static String enquanto(final String exp, final String bloco) {
         return K.ENQUANTO + K.exp(exp) + bloco;
     }
