@@ -68,6 +68,13 @@ class TesteErros extends ProgramaSuite {
         "Não consegui descobrir o tipo do que será guardado.\nInforme o tipo ao declarar, como em: var a: Lista[Inteiro] := []", 2),
       ("m = Mapa((\"a\", 1))\nm.maior",
         "Valores do tipo 'Mapa[Texto,Inteiro]' não possuem o método 'maior'.", 2),
+      ("x = x + 1",
+        "O valor 'x' foi usado na própria declaração.\nPara mudar o valor de uma variável use ':=' ao invés de '='.", 1),
+      ("var x := x + 1",
+        "O valor 'x' foi usado na própria declaração.\nPara mudar o valor de uma variável use ':=' ao invés de '='.", 1),
+      ("b = a + 1\na = 2", "O valor 'a' foi usado antes de ser declarado.", 1),
+      ("f(a: Inteiro) = a\nescreva f", "A função 'f' precisa dos parâmetros, como em f(...).", 2),
+
       ("escreva [\"a\"].soma", "Não dá para somar valores do tipo 'Texto'.", 1),
       ("tipo P\n  nome: Texto\nfim\nescreva [P(\"a\")].máximo", "Valores do tipo 'P' não têm uma ordem definida.", 4))
   ) test(codigo.replaceAll("\\s*\n\\s*", "; ")) {

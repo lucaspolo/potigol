@@ -68,6 +68,9 @@ object Erros {
     val valorJaDefinido: Regex = "(?:value|variable) (\\S+) is defined twice.*".r
     val parametroSemTipo: Regex = "missing parameter type.*".r
     val funcaoRecursivaSemTipo: Regex = "recursive method (\\S+) needs result type.*".r
+    val valorRecursivo: Regex = "recursive (?:value|variable) (\\S+) needs type.*".r
+    val usadoAntes: Regex = "forward reference to \\w+ (\\S+) defined on line .*".r
+    val funcaoSemParametros: Regex = "missing argument list for method (\\S+).*".r
     val matrizNaoDeclarada: Regex = "value (?:get|update) is not (\\S+) member of.*".r
     val metodoNaoExiste: Regex = "value (\\S+) is not a member of (\\S+) .*".r
     val semParametros: Regex = "(.+) does not take parameters.*".r
@@ -135,6 +138,10 @@ object Erros {
       case Erro.valorJaDefinido(a) => s"O nome '$a' já foi declarado antes.\nUse outro nome."
       case Erro.parametroSemTipo() => "Não consegui descobrir o tipo dos parâmetros da função.\nInforme o tipo, como em (a: Inteiro) => a + 1"
       case Erro.funcaoRecursivaSemTipo(a) => s"A função recursiva '$a' precisa definir o tipo do valor de retorno."
+      case Erro.valorRecursivo(a) =>
+        s"O valor '$a' foi usado na própria declaração.\nPara mudar o valor de uma variável use ':=' ao invés de '='."
+      case Erro.usadoAntes(a) => s"O valor '$a' foi usado antes de ser declarado."
+      case Erro.funcaoSemParametros(a) => s"A função '$a' precisa dos parâmetros, como em $a(...)."
       case Erro.metodoNaoExiste(a, b) => Msg.tipoNaoPossuiMetodo(tipo(b), metodo(a))
       case Erro.matrizNaoDeclarada(a) => s"A variável '$a' não é uma Lista mutável."
       case Erro.semParametros(a) => Msg.semParametros(tipo(a))
