@@ -41,7 +41,21 @@ class TesteErros extends ProgramaSuite {
       ("a = verdadeiro\na.maior", "Valores do tipo 'Lógico' não possuem o método 'maior'.", 2),
       ("'a'.get(0)", "Valores do tipo 'Caractere' não possuem o método '[ ]'.", 1),
       ("tipo P\n  nome: Texto\nfim\nP(\"ok\").inverta",
-        "Valores do tipo 'P' não possuem o método 'inverta'.", 4))
+        "Valores do tipo 'P' não possuem o método 'inverta'.", 4),
+
+      ("a = [1, 2]\na.maior", "Valores do tipo 'Lista[Inteiro]' não possuem o método 'maior'.", 2),
+      ("a = [[\"x\"]].mutável\na.maior", "Valores do tipo 'Vetor[Lista[Texto]]' não possuem o método 'maior'.", 2),
+      ("var a = [1.5]\na := 2", "Tipo errado.\nEu estava esperando um valor do tipo 'Lista[Real]'.", 2),
+      ("f(a: (Inteiro, Texto)) = a\nf(2)",
+        "Tipo errado.\nEu estava esperando um valor do tipo '(Inteiro, Texto)'.", 2),
+      ("a = 3\nescreva a[1]", "Valores do tipo 'Inteiro' não possuem o método '[ ]'.", 2),
+      ("var a = 3\na[1] := 2", "Valores do tipo 'Inteiro' não possuem o método '[ ] :='.", 2),
+      ("soma() = 10\nsoma() = 20", "Já existe uma função chamada 'soma'.\nUse outro nome.", 2),
+      ("soma() = 10\nsoma = 20", "O nome 'soma' já foi declarado antes.\nUse outro nome.", 2),
+      ("tipo P\n  nome: Texto\nfim\nP(\"ok\", 4)",
+        "Você forneceu mais parâmetros do que o necessário.\nColoque apenas 1.", 4),
+      ("f = a => a + 1",
+        "Não consegui descobrir o tipo dos parâmetros da função.\nInforme o tipo, como em (a: Inteiro) => a + 1", 1))
   ) test(codigo.replaceAll("\\s*\n\\s*", "; ")) {
     val saida = executar(codigo)
     assert(saida.endsWith(s"\n$mensagem\nlinha: $linha"), saida)
