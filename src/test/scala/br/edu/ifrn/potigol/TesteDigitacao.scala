@@ -69,8 +69,8 @@ class TesteDigitacao extends munit.FunSuite {
     val tela, saida = new ByteArrayOutputStream
     val pessoa = new Pessoa(tela, passos.toList :+ (CONVITE -> CTRL_D))
     val terminal = new ExternalTerminal("teste", "xterm", pessoa, tela, UTF_8)
-    try Console.withOut(saida) {
-      val digitacao = new DigitacaoNoTerminal(terminal, historico)
+    try {
+      val digitacao = new DigitacaoNoTerminal(terminal, historico, saida)
       digitacao.usando { Interativo.executar("teste", digitacao) }
     } finally terminal.close()
     assertEquals(pessoa.naoApareceu, None, tela.toString(UTF_8))
