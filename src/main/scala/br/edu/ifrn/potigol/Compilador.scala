@@ -64,6 +64,7 @@ class Compilador(val debug: Boolean = false, wait: Boolean = false) {
       if (wait) clean()
       programa match {
         case Success(execute) =>
+          Numeros.reinicie()
           try execute().asInstanceOf[String]
           catch {
             // Falta de memória e de pilha não são NonFatal, mas aqui vêm do programa

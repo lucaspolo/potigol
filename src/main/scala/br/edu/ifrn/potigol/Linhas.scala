@@ -24,14 +24,17 @@ object Linhas {
   def emExecucao(pilha: Array[StackTraceElement]): Option[Int] =
     pilha.find(_.getClassName.startsWith(PROGRAMA)).map(_.getLineNumber)
 
-  /** Troca os números de linha guardados na classe, que são os que aparecem na pilha de execução. */
+  /**
+   * Prepara uma classe gerada: as linhas que aparecem na pilha de execução passam a ser
+   * as do programa Potigol e as contas com Inteiro avisam quando passam do limite.
+   */
   def traduza(classe: Array[Byte], linha: Int => Int): Array[Byte] = {
     val leitor = new ClassReader(classe)
     val escritor = new ClassWriter(leitor, 0)
     leitor.accept(new ClassVisitor(Opcodes.ASM9, escritor) {
       override def visitMethod(acesso: Int, nome: String, descritor: String,
                                assinatura: String, excecoes: Array[String]): MethodVisitor =
-        new MethodVisitor(Opcodes.ASM9, super.visitMethod(acesso, nome, descritor, assinatura, excecoes)) {
+        new Numeros.Verificador(super.visitMethod(acesso, nome, descritor, assinatura, excecoes)) {
           override def visitLineNumber(numero: Int, inicio: Label): Unit =
             super.visitLineNumber(linha(numero), inicio)
         }

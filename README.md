@@ -41,6 +41,11 @@ com ````-XX:TieredStopAtLevel=4````.
 
 Exemplos: https://github.com/potigol/Potigol/wiki/jogos
 
+## Números
+
+Um `Inteiro` vai de -2147483648 a 2147483647. Quando uma conta passa desse limite o programa continua, mas
+o Potigol avisa a linha na saída de erros. Para números maiores use `InteiroGrande`.
+
 ## Listas
 
 Além de `mapeie`, `selecione`, `ordene` e `injete`, as listas têm operações prontas para os casos mais comuns:

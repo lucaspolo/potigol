@@ -105,7 +105,9 @@ object Potigolutil {
     def reduza(f: (T, T) => T): T = injete(f)
     def reduza[A](neutro: A)(f: (A, T) => A): A = injete(neutro)(f)
     def ache(p: T => Lógico): Option[T] = _lista.find(p)
-    def soma(implicit num: Numeric[T]): T = _lista.sum
+    def soma(implicit num: Numeric[T]): T =
+      if (num == Numeric.IntIsIntegral) _lista.asInstanceOf[collection.Seq[Int]].foldLeft(0)(Numeros.some).asInstanceOf[T]
+      else _lista.sum
     def maximo(implicit ord: Ordering[T]): T = { naoVazia("máximo"); _lista.max }
     def máximo(implicit ord: Ordering[T]): T = maximo
     def minimo(implicit ord: Ordering[T]): T = { naoVazia("mínimo"); _lista.min }
