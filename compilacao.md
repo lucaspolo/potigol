@@ -26,6 +26,19 @@
   ./sbt test
   ```
 
+Os programas da pasta `exemplos` também são executados. Ao criar um exemplo, inclua
+a saída esperada (`.out`) e, se ele ler dados, a entrada (`.in`) no mesmo caminho em
+`src/test/resources/exemplos`.
+
+Para comparar com uma coleção maior de programas, como a do repositório
+[beecrowd](https://github.com/potigol/beecrowd), gere o `potigol.jar` e execute:
+
+```sh
+testes/corpus.sh ../beecrowd/src
+```
+
+No GitHub, a mesma comparação está em _Actions > Corpus do beecrowd > Run workflow_.
+
 ### Gerando projeto para o Eclipse
 
 - Executar o comando abaixo na raiz do projeto:

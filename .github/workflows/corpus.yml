@@ -1,0 +1,43 @@
+name: Corpus do beecrowd
+
+# Executa programas de outro repositório, por isso só roda quando alguém pede
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch, tag ou commit de potigol/beecrowd
+        default: master
+
+permissions:
+  contents: read
+
+jobs:
+  corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@v7
+        with:
+          repository: potigol/beecrowd
+          ref: ${{ inputs.ref }}
+          path: beecrowd
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: sbt
+      - uses: sbt/setup-sbt@v1
+      - run: sbt assembly
+      - name: Compara as saídas
+        run: |
+          set -o pipefail
+          testes/corpus.sh beecrowd/src | tee corpus.txt
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: corpus
+          path: corpus.txt
