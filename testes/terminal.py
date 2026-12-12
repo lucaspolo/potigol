@@ -33,7 +33,9 @@ def texto_da(tela):
 
 class Sessao:
     def __init__(self, comando):
-        self.processo = PtyProcess.spawn([os.path.abspath(comando)], dimensions=(30, 100))
+        # O código das setas depende do tipo de terminal, que o GitHub Actions não define
+        ambiente = {**os.environ, "TERM": "xterm-256color"}
+        self.processo = PtyProcess.spawn([os.path.abspath(comando)], env=ambiente, dimensions=(30, 100))
         self.tela, self.vistos = "", 0
         self.pedacos = queue.Queue()
         threading.Thread(target=self._ler, daemon=True).start()
