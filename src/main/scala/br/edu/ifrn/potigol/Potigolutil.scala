@@ -31,7 +31,7 @@
 
 package br.edu.ifrn.potigol
 
-import scala.collection.mutable.{ Seq => MSeq }
+import scala.collection.mutable.{ LinkedHashMap, ListBuffer, Seq => MSeq }
 import scala.io.StdIn
 import scala.util.{ Failure, Success, Try }
 
@@ -105,6 +105,12 @@ object Potigolutil {
     def reduza(f: (T, T) => T): T = injete(f)
     def reduza[A](neutro: A)(f: (A, T) => A): A = injete(neutro)(f)
     def ache(p: T => Lógico): Option[T] = _lista.find(p)
+    def soma(implicit num: Numeric[T]): T = _lista.sum
+    def maximo(implicit ord: Ordering[T]): T = { naoVazia("máximo"); _lista.max }
+    def máximo(implicit ord: Ordering[T]): T = maximo
+    def minimo(implicit ord: Ordering[T]): T = { naoVazia("mínimo"); _lista.min }
+    def mínimo(implicit ord: Ordering[T]): T = minimo
+    def conte(p: T => Lógico): Inteiro = _lista.count(p)
     def contém: T => Lógico = contem
     def cabeça: T = cabeca
     def primeiro: T = cabeca
@@ -119,6 +125,11 @@ object Potigolutil {
     def imutável: Lista[T] = lista
     def imutavel: Lista[T] = lista
     def conjunto: Conjunto[T] = Conjunto(_lista.toSeq: _*)
+    def agrupe[K](chave: T => K): Mapa[K, Lista[T]] = {
+      val grupos = LinkedHashMap.empty[K, ListBuffer[T]]
+      _lista.foreach(item => grupos.getOrElseUpdate(chave(item), ListBuffer.empty) += item)
+      Mapa(grupos.toSeq.map { case (k, itens) => (k, Lista(itens.toList)) }: _*)
+    }
     def mapa[K, V](implicit pares: T <:< (K, V)): Mapa[K, V] = Mapa(_lista.map(pares).toSeq: _*)
     def divida_quando(f: (T, T) => Lógico): Matriz[T] = Lista(_lista.foldRight(List.empty[Lista[T]]) { (a, b) =>
       if (b.isEmpty || f(a, b.head.head)) Lista(List(a)) :: b else (a :: b.head) :: b.tail
@@ -131,6 +142,8 @@ object Potigolutil {
     def ordene(menor_que: (T, T) => Lógico): Lista[T] = Lista(_lista.sortWith(menor_que))
     def ordene[B](f: T => B)(implicit ord: Ordering[B]): Lista[T] = Lista(_lista.sortBy(f)(ord))
     def inverta: Lista[T] = Lista(_lista.reverse)
+    def unicos: Lista[T] = Lista(_lista.distinct)
+    def únicos: Lista[T] = unicos
     @deprecated("Use 'selecione'", "0.9.4") def filtre: (T => Lógico) => Lista[T] = selecione
     def selecione(p: T => Lógico): Lista[T] = Lista(_lista.filter(p))
     def mapeie[B](f: T => B): Lista[B] = Lista(_lista.map(f))
@@ -227,6 +240,8 @@ object Potigolutil {
     override def update(ind: Int, elem: T): Unit = { _lista.update(ind, elem) }
     def cauda: Vetor[T] = { naoVazia("cauda"); Vetor(_lista.tail) }
     def inverta: Vetor[T] = Vetor(_lista.reverse)
+    def unicos: Vetor[T] = Vetor(_lista.distinct)
+    def únicos: Vetor[T] = unicos
     def ordene(implicit ord: Ordering[T]): Vetor[T] = Vetor(_lista.sorted)
     def ordene(menor_que: (T, T) => Lógico): Vetor[T] = Vetor(_lista.sortWith(menor_que))
     def ordene[B](f: T => B)(implicit ord: Ordering[B]): Vetor[T] = Vetor(_lista.sortBy(f)(ord))

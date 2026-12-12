@@ -41,6 +41,18 @@ com ````-XX:TieredStopAtLevel=4````.
 
 Exemplos: https://github.com/potigol/Potigol/wiki/jogos
 
+## Listas
+
+Além de `mapeie`, `selecione`, `ordene` e `injete`, as listas têm operações prontas para os casos mais comuns:
+
+| Operação | Resultado para `a = [3, 1, 2, 3]` |
+|---|---|
+| `a.soma` | `9` |
+| `a.máximo`, `a.mínimo` | `3` e `1` |
+| `a.únicos` | `[3, 1, 2]` |
+| `a.conte(x => x > 1)` | `3` |
+| `a.agrupe(x => x mod 2)` | `{1: [3, 1, 3], 0: [2]}` |
+
 ## Mapas
 
 Um `Mapa` associa chaves a valores. Assim como as listas, ele é imutável: `m[chave] := valor` guarda em

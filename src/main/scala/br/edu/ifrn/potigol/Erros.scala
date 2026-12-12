@@ -58,6 +58,8 @@ object Erros {
     val tipoIndefinido: Regex = "not found: type (\\S+).*".r
     val tipoDiferente: Regex = "type mismatch.+required: ([^|]+?) +\\|.*".r
     val parametroTipo: Regex = "(?:type|class) (\\S+) takes type parameters .*".r
+    val naoSoma: Regex = "could not find implicit value for parameter num: Numeric\\[(.+?)\\] +\\|.*".r
+    val semOrdem: Regex = "could not find implicit value for parameter ord: Ordering\\[(.+?)\\] +\\|.*".r
     val mapaSemTipos: Regex = "(?:(?:type|class) Mapa takes type parameters|wrong number of type arguments for Mapa).*".r
     val variavelJaExiste: Regex = "(\\S+) is already defined as variable .+".r
     val alterarValorConstante: Regex = "reassignment to val \\| (\\S+).*".r
@@ -121,6 +123,8 @@ object Erros {
       case Erro.tipoDiferente("(?, ?)") =>
         "Cada item de um Mapa é um par com a chave e o valor.\nPoderia ser Mapa((\"Ana\", 20), (\"Beto\", 30))?"
       case Erro.tipoDiferente(a) => Msg.tipoErrado(tipo(a))
+      case Erro.naoSoma(a) => s"Não dá para somar valores do tipo '${tipo(a)}'."
+      case Erro.semOrdem(a) => s"Valores do tipo '${tipo(a)}' não têm uma ordem definida."
       case Erro.mapaSemTipos() =>
         "'Mapa' precisa dos tipos da chave e do valor.\nPoderia ser 'Mapa[Texto, Inteiro]'?"
       case Erro.parametroTipo(a) => s"'$a' precisa do tipo.\nPoderia ser '$a[Inteiro]' ou '$a[Texto]'?"
