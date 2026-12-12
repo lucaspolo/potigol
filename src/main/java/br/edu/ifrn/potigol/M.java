@@ -1,6 +1,5 @@
 package br.edu.ifrn.potigol;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
@@ -478,22 +477,16 @@ public final class M {
         final StringBuilder resposta = new StringBuilder();
         String var = nextVar();
         String val = exp;
-        List<String> idx1 = new ArrayList<>(idx);
-        for (int i = 0; i < idx1.size(); i++) {
-            idx1.set(i, idx1.get(i) + " -1");
-        }
-        for (int i = 0; i < idx1.size(); i++) {
-            String s = "("
-                    + String.join(")(", idx1.subList(0, idx1.size() - i - 1))
-                    + ")";
-            if (s.equals("()")) {
-                s = "";
+        for (int i = idx.size() - 1; i >= 0; i--) {
+            String alvo = ident;
+            for (final String anterior : idx.subList(0, i)) {
+                alvo = getVetor(alvo, anterior);
             }
-            s = "val " + var + " = " + ident + s + ".atualize("
-                    + idx1.get(idx1.size() - i - 1) + ", " + val + ")\n";
+            resposta.append(K.VAL).append(var).append(K.IGUAL).append(alvo)
+                    .append(".atualize").append(K.param(idx.get(i) + K.VIRGULA + val))
+                    .append(K.NEWLINE);
             val = var;
             var = nextVar();
-            resposta.append(s);
         }
         resposta.append(ident).append(" = ").append(val);
         return resposta.toString();

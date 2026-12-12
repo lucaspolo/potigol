@@ -84,7 +84,9 @@ object Potigolutil {
     def junte(separador: Texto = ""): Texto = _lista.mkString(separador)
     def junte(inicio: Texto, separador: Texto, fim: Texto): Texto = _lista.mkString(inicio, separador, fim)
     def tamanho: Inteiro = _lista.length
-    def get(a: Int): T = if (a > 0) apply(a - 1) else apply(tamanho + a)
+    // Posições em Potigol começam em 1; as negativas contam a partir do fim
+    protected def indice(posicao: Int): Int = if (posicao > 0) posicao - 1 else tamanho + posicao
+    def get(a: Int): T = apply(indice(a))
     def posicao(elem: T): Inteiro = _lista.indexOf(elem, 0) + 1
     def cabeca: T = _lista.head
     def contem(a: T): Lógico = _lista.contains(a)
@@ -133,11 +135,11 @@ object Potigolutil {
     def insira(i: Inteiro, valor: T): Lista[T] = Lista(_lista.take(i - 1) ::: valor :: _lista.drop(i - 1))
     def zip[A](outra: Colecao[A]): Lista[(T, A)] = Lista(this._lista.zip(outra._lista))
     def zip(outra: Texto): Lista[(T, Caractere)] = Lista(this._lista.zip(outra))
-    def atualize(indice: Int, valor: T): Lista[T] = {
-      Lista(_lista.updated(indice, valor))
+    def atualize(posicao: Int, valor: T): Lista[T] = {
+      Lista(_lista.updated(indice(posicao), valor))
     }
-    def atualize(indice: Int, valor: T => T): Lista[T] = {
-      Lista(_lista.updated(indice, valor(_lista(indice))));
+    def atualize(posicao: Int, valor: T => T): Lista[T] = {
+      atualize(posicao, valor(get(posicao)))
     }
     def -(s: Lista[T]): Lista[T] = Lista(_lista.diff(s))
     override def toString = _lista.mkString("[", ", ", "]")
@@ -230,8 +232,8 @@ object Potigolutil {
     def +(outra: Colecao[T]): Vetor[T] = Vetor(_lista ++ outra._lista)
     def zip[A](outra: Colecao[A]): Vetor[(T, A)] = Vetor(this._lista.zip(outra._lista))
     def zip(outra: Texto): Vetor[(T, Caractere)] = Vetor(this._lista.zip(outra))
-    def atualize(indice: Int, valor: T): Vetor[T] = {
-      _lista.update(indice, valor)
+    def atualize(posicao: Int, valor: T): Vetor[T] = {
+      _lista.update(indice(posicao), valor)
       this
     }
   }
