@@ -338,8 +338,18 @@ public class Listener extends potigolBaseListener {
     public void exitAtrib_multipla(final Atrib_multiplaContext ctx) {
         final List<String> ids = M.string2List(data.getValue(ctx.qualid2()));
         final List<String> exps = data.getValues(ctx.expr2().expr());
+        verificarQuantidade(ctx, ids.size(), exps.size());
         final String resposta = M.atribMultipla(ids, exps);
         data.setValue(ctx, resposta);
+    }
+
+    private static void verificarQuantidade(final ParserRuleContext ctx,
+            final int nomes, final int valores) {
+        if (nomes != valores) {
+            throw new ErroSintaxe(ctx.getStart().getLine(),
+                    "São " + nomes + " nomes para " + valores + " valores.\n"
+                            + "Cada nome precisa de exatamente um valor.");
+        }
     }
 
     @Override
@@ -381,6 +391,7 @@ public class Listener extends potigolBaseListener {
         final List<String> ids = M.string2List(data.getValue(ctx.id2()));
         final String tipo = data.getOrElse(ctx.tipo());
         final List<String> exps = data.getValues(ctx.expr2().expr());
+        verificarQuantidade(ctx, ids.size(), exps.size());
         final String resposta = M.valorMultiplo(ids, exps, tipo);
         data.setValue(ctx, resposta);
         data.verificarDuplicados(ids, ctx, tipo.isEmpty());
@@ -402,6 +413,7 @@ public class Listener extends potigolBaseListener {
         final String[] ids = M.split(id);
         final String tipo = data.getOrElse(ctx.tipo());
         final String[] exps = data.getValues(ctx.expr2().expr()).toArray(new String[0]);
+        verificarQuantidade(ctx, ids.length, exps.length);
         final String resposta = M.declVariavelMult(ids, exps, tipo);
         data.setValue(ctx, resposta);
         data.verificarDuplicados(M.string2List(id), ctx, tipo.isEmpty());
