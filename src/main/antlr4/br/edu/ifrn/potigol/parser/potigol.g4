@@ -99,7 +99,7 @@ dcl1
     | '(' dcls ')' ;
 
 tipo
-    : ID '[' tipo ']'                             # tipo_generico
+    : ID '[' tipo (',' tipo)* ']'                 # tipo_generico
     | ID                                          # tipo_simples
     | '(' tipo2 ')'                               # tipo_tupla
     | <assoc=right> tipo '=>' tipo                # tipo_funcao ;

@@ -566,7 +566,7 @@ public class Listener extends potigolBaseListener {
     @Override
     public void exitTipo_generico(final Tipo_genericoContext ctx) {
         final String id = data.getValue(ctx.ID());
-        final String tipo = data.getValue(ctx.tipo());
+        final String tipo = M.list2String(data.getValues(ctx.tipo()));
         final String resposta = M.tipoGenerico(id, tipo);
         data.setValue(ctx, resposta);
     }
