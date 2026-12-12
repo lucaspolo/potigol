@@ -64,12 +64,15 @@ object Verificador {
       eval.check(codigoScala)
       Nil
     } catch {
-      case excecao: eval.CompilerException =>
-        excecao.messages.map(_.mkString("\n")).collect {
-          case erro @ erroNaLinha(linha) => Problema(linhas.linhaPotigol(linha.toInt), None, Erros.traduzir(erro))
-        }.sortBy(_.linha)
+      case excecao: eval.CompilerException => problemas(excecao.messages, linhas)
     }
   }
+
+  /** Traduz as mensagens do compilador de Scala, na ordem das linhas. */
+  def problemas(mensagens: List[List[String]], linhas: Linhas): List[Problema] =
+    mensagens.map(_.mkString("\n")).collect {
+      case erro @ erroNaLinha(linha) => Problema(linhas.linhaPotigol(linha.toInt), None, Erros.traduzir(erro))
+    }.sortBy(_.linha)
 
   private def texto(problemas: List[Problema]): String =
     if (problemas.isEmpty) "Nenhum erro encontrado."

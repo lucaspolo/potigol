@@ -46,7 +46,8 @@ public class DetectorErroSintaxe extends BaseErrorListener {
         if (esperaFim(parser)) {
             mensagem += "\nSerá que falta um 'fim'?";
         }
-        return erro(ultimoToken(parser.getInputStream(), token), mensagem);
+        final Token ultimo = ultimoToken(parser.getInputStream(), token);
+        return new ProgramaIncompleto(ultimo.getLine(), ultimo.getCharPositionInLine() + 1, mensagem);
     }
 
     private static ErroSintaxe erro(final Token token, final String mensagem) {

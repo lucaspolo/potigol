@@ -48,8 +48,20 @@ public class Listener extends potigolBaseListener {
 
     private final ListenerData data = new ListenerData();
 
+    private List<InstContext> instrucoes = List.of();
+
     public String getSaida() {
         return data.getSaida().toString();
+    }
+
+    /** As instruções do programa, sem as que estão dentro de outras. */
+    public List<InstContext> getInstrucoes() {
+        return instrucoes;
+    }
+
+    /** O código Scala gerado para uma parte do programa. */
+    public String getCodigo(final ParserRuleContext ctx) {
+        return data.getValue(ctx);
     }
 
     /*
@@ -64,7 +76,8 @@ public class Listener extends potigolBaseListener {
 
     @Override
     public void exitProg(final ProgContext ctx) {
-        final List<String> items = data.getValues(ctx.inst());
+        instrucoes = ctx.inst();
+        final List<String> items = data.getValues(instrucoes);
         data.getSaida().append(M.saida(data.getWarnings(), items));
         data.setValue(ctx, data.getSaida().toString());
     }

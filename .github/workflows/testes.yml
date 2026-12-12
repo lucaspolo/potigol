@@ -28,6 +28,8 @@ jobs:
             test "$(jar/potigol exemplos/lista1/prog1.poti 2>&1)" = "IFRN"
           done
           ls ~/.cache/potigol/*.jsa
+      - name: Modo interativo pelo lançador
+        run: printf 'a = 20\na + 1\n' | jar/potigol | grep -x 'potigol> potigol> 21'
       - uses: actions/upload-artifact@v7
         with:
           name: potigol.jar
@@ -54,6 +56,10 @@ jobs:
             if ("$saida" -ne "IFRN") { throw "Saída inesperada: $saida" }
           }
           Get-Item jar\potigol-*.jsa -ErrorAction Stop
+      - name: Modo interativo pelo lançador
+        run: |
+          $saida = "a = 20", "se a > 1 então a + 1 fim" | .\jar\potigol.bat
+          if (-not ($saida -match "> 21$")) { throw "Saída inesperada: $saida" }
       - name: Código de saída do lançador
         run: |
           "escreva xis" | .\jar\potigol.bat --verificar --json - | ConvertFrom-Json -ErrorAction Stop

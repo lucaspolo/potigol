@@ -75,9 +75,12 @@ public class Principal {
 
     public static void main(final String... args) {
         if (args.length == 0) {
+            Interativo.iniciar(versao);
+        } else if (Arrays.asList(args).contains("--ajuda")) {
             System.out.println("Potigol versao " + versao
                     + " Copyright (C) 2015-2025 Leonardo Lucena" + "\n\n"
-                    + "Uso: potigol [-c] [-w] [-d] [arquivo.poti]\n"
+                    + "Uso: potigol                    abre o modo interativo\n"
+                    + "     potigol [-c] [-w] [-d] arquivo.poti\n"
                     + "     potigol --verificar [--json] arquivo.poti\n");
         } else if (Arrays.asList(args).contains("--verificar")) {
             final int codigo = Verificador.executar(args);

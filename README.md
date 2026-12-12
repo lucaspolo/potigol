@@ -41,6 +41,24 @@ com ````-XX:TieredStopAtLevel=4````.
 
 Exemplos: https://github.com/potigol/Potigol/wiki/jogos
 
+## Modo interativo
+
+O comando ````potigol```` sem um arquivo executa cada instrução logo depois de digitada e mostra o valor das
+expressões:
+
+```
+potigol> a = 10
+potigol> a * 2
+20
+potigol> dobro(n: Inteiro)
+       |   n * 2
+       | fim
+potigol> dobro(a) + 1
+21
+```
+
+Digite ````:ajuda```` para ver os comandos e ````:sair```` para terminar.
+
 ## Verificar sem executar
 
 ````potigol --verificar arquivo.poti```` mostra todos os erros do programa sem executá-lo. Com ````-```` no

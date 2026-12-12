@@ -93,7 +93,7 @@ object Erros {
     def semParametros(a: String): String = s"um valor $a não deve ter parametros."
   }
 
-  private[this] val pacotes: Regex = """\bbr\.edu\.ifrn\.potigol\.(?:(?:Potigolutil|Matematica)\.)?""".r
+  private[this] val pacotes: Regex = """\bbr\.edu\.ifrn\.potigol\.(?:(?:Potigolutil|Matematica)\.)?|\bEvaluator__\d+\.""".r
   private[this] val tipos = Map(
     C.Int -> C.Inteiro, C.Double -> C.Real, C.String -> C.Texto, C.Boolean -> C.Logico,
     C.Char -> C.Caractere, "BigInt" -> "InteiroGrande", "Unit" -> "Nada")
