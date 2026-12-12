@@ -51,6 +51,8 @@ object Potigolutil {
   type InteiroGrande = BigInt
   type Mapa[K, V] = br.edu.ifrn.potigol.Mapa[K, V]
   val Mapa: br.edu.ifrn.potigol.Mapa.type = br.edu.ifrn.potigol.Mapa
+  type Conjunto[T] = br.edu.ifrn.potigol.Conjunto[T]
+  val Conjunto: br.edu.ifrn.potigol.Conjunto.type = br.edu.ifrn.potigol.Conjunto
   val nulo: Null = null
   var eof: Logico = false
 
@@ -116,6 +118,7 @@ object Potigolutil {
     def mutável: Vetor[T] = mutavel
     def imutável: Lista[T] = lista
     def imutavel: Lista[T] = lista
+    def conjunto: Conjunto[T] = Conjunto(_lista.toSeq: _*)
     def mapa[K, V](implicit pares: T <:< (K, V)): Mapa[K, V] = Mapa(_lista.map(pares).toSeq: _*)
     def divida_quando(f: (T, T) => Lógico): Matriz[T] = Lista(_lista.foldRight(List.empty[Lista[T]]) { (a, b) =>
       if (b.isEmpty || f(a, b.head.head)) Lista(List(a)) :: b else (a :: b.head) :: b.tail

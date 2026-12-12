@@ -68,6 +68,22 @@ fim
 
 Para começar vazio, informe os tipos: `var m: Mapa[Texto, Inteiro] := Mapa()`.
 
+## Conjuntos
+
+Um `Conjunto` guarda valores sem repetição.
+
+```
+a = Conjunto(1, 2, 3, 2)   # {1, 2, 3}
+b = [3, 4].conjunto        # {3, 4}
+
+escreva a.união(b)         # {1, 2, 3, 4}
+escreva a.interseção(b)    # {3}
+escreva a.diferença(b)     # {1, 2}
+escreva a.contém(2)        # verdadeiro
+```
+
+Também há `insira`, `remova`, `selecione`, `mapeie`, `tamanho` e `lista`.
+
 ## Editores de Código
 
 Editores de código para Potigol:
