@@ -337,7 +337,7 @@ public class Listener extends potigolBaseListener {
     @Override
     public void exitAtrib_multipla(final Atrib_multiplaContext ctx) {
         final List<String> ids = M.string2List(data.getValue(ctx.qualid2()));
-        final List<String> exps = M.string2List(data.getValue(ctx.expr2()));
+        final List<String> exps = data.getValues(ctx.expr2().expr());
         final String resposta = M.atribMultipla(ids, exps);
         data.setValue(ctx, resposta);
     }
@@ -380,7 +380,7 @@ public class Listener extends potigolBaseListener {
     public void exitValor_multiplo(final Valor_multiploContext ctx) {
         final List<String> ids = M.string2List(data.getValue(ctx.id2()));
         final String tipo = data.getOrElse(ctx.tipo());
-        final List<String> exps = M.string2List(data.getValue(ctx.expr2()));
+        final List<String> exps = data.getValues(ctx.expr2().expr());
         final String resposta = M.valorMultiplo(ids, exps, tipo);
         data.setValue(ctx, resposta);
         data.verificarDuplicados(ids, ctx, tipo.isEmpty());
@@ -401,8 +401,7 @@ public class Listener extends potigolBaseListener {
         final String id = data.getValue(ctx.id2());
         final String[] ids = M.split(id);
         final String tipo = data.getOrElse(ctx.tipo());
-        final String exp = data.getValue(ctx.expr2());
-        final String[] exps = M.split(exp);
+        final String[] exps = data.getValues(ctx.expr2().expr()).toArray(new String[0]);
         final String resposta = M.declVariavelMult(ids, exps, tipo);
         data.setValue(ctx, resposta);
         data.verificarDuplicados(M.string2List(id), ctx, tipo.isEmpty());
