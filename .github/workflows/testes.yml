@@ -29,7 +29,10 @@ jobs:
           done
           ls ~/.cache/potigol/*.jsa
       - name: Modo interativo pelo lançador
-        run: printf 'a = 20\na + 1\n' | jar/potigol | grep -x 'potigol> potigol> 21'
+        run: |
+          printf 'a = 20\na + 1\n' | jar/potigol | grep -x 'potigol> potigol> 21'
+          pip install --quiet ptyprocess
+          python3 testes/terminal.py jar/potigol
       - uses: actions/upload-artifact@v7
         with:
           name: potigol.jar
@@ -60,6 +63,9 @@ jobs:
         run: |
           $saida = "a = 20", "se a > 1 então a + 1 fim" | .\jar\potigol.bat
           if (-not ($saida -match "> 21$")) { throw "Saída inesperada: $saida" }
+          pip install --quiet pywinpty
+          $env:PYTHONUTF8 = 1
+          python testes/terminal.py jar\potigol.bat
       - name: Código de saída do lançador
         run: |
           "escreva xis" | .\jar\potigol.bat --verificar --json - | ConvertFrom-Json -ErrorAction Stop
