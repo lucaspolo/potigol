@@ -1,0 +1,23 @@
+#!/bin/bash
+# Executa programas Potigol. Uso: potigol arquivo.poti
+#
+# POTIGOL_JAVA_OPCOES acrescenta opções do Java. Um programa que calcula por muito
+# tempo pode terminar antes com -XX:TieredStopAtLevel=4, que demora mais para começar.
+
+jar=$(dirname "$(readlink -f "$0")")/potigol.jar
+cache=${XDG_CACHE_HOME:-$HOME/.cache}/potigol
+
+# Na primeira execução o Java guarda as classes já carregadas, para as próximas
+# começarem mais rápido. Ele não refaz esse arquivo quando o potigol.jar muda de
+# versão ou de lugar, por isso o nome depende dos dois.
+versao=$( (echo "$jar"; wc -c < "$jar") 2> /dev/null | cksum | cut -d ' ' -f 1)
+classes=$cache/$versao.jsa
+if [ ! -s "$classes" ]; then
+  mkdir -p "$cache"
+  rm -f "$cache"/*.jsa
+fi 2> /dev/null
+
+# Sem -Xlog:disable, os avisos do Java sobre o arquivo se misturam à saída do programa
+exec java -XX:+IgnoreUnrecognizedVMOptions \
+  -XX:+AutoCreateSharedArchive -XX:SharedArchiveFile="$classes" -Xlog:disable -Xlog:all=off \
+  -XX:TieredStopAtLevel=1 $POTIGOL_JAVA_OPCOES -jar "$jar" "$@"

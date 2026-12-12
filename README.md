@@ -28,12 +28,17 @@
   - Baixe a versão mais recente do Potigol https://github.com/potigol/Potigol/releases
   - Descompacte o arquivo
 
-  - Para executar um programa em Potigol digite no prompt do terminal
+  - Para executar um programa em Potigol digite no prompt do terminal, na pasta do Potigol
 
-  ````java -jar potigol.jar arquivo.poti````
+  ````./potigol arquivo.poti```` no Linux e no macOS, ou ````potigol arquivo.poti```` no Windows
 
-  - No Windows basta usar ````potigol arquivo.poti````.
-  
+  - Se preferir chamar o Java diretamente: ````java -jar potigol.jar arquivo.poti````
+
+O comando ````potigol```` começa mais rápido a partir da segunda execução, porque guarda as classes
+já carregadas. Ele precisa do Java 21 ou mais novo. Para passar opções ao Java use a variável
+````POTIGOL_JAVA_OPCOES````. Um programa que calcula por muito tempo, por exemplo, pode terminar antes
+com ````-XX:TieredStopAtLevel=4````.
+
 Exemplos: https://github.com/potigol/Potigol/wiki/jogos
 
 ## Editores de Código
@@ -58,9 +63,9 @@ Veja o passo a passo de como instalar o Potigol em sistemas Windows e Linux
 
   - Baixe a versão mais nova do Potigol: https://github.com/potigol/Potigol/releases
   - Copie a pasta Potigol para o local adequado
-  - Insira a linhas abaixo no final do arquivo /etc/bash.bashrc
+  - Crie um link para o comando em uma pasta do PATH:
 
->   ````alias potigol='java -jar [caminho até a pasta do potigol]/potigol.jar'````
+>   ````sudo ln -s [caminho até a pasta do potigol]/potigol /usr/local/bin/potigol````
 
 ## Compilação
 

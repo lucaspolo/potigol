@@ -1,6 +1,7 @@
 jar/exemplos/
 jar/*.zip
 jar/*.jar
+jar/*.jsa
 jar/potigol_lib/*.jar
 *.prefs
 

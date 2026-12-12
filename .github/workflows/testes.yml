@@ -21,6 +21,36 @@ jobs:
       - uses: sbt/setup-sbt@v1
       - name: Testes e geração do potigol.jar
         run: sbt test assembly
-      - name: Execução pelo potigol.jar
+      - name: Execução pelo lançador
         run: |
-          test "$(java -jar jar/potigol.jar exemplos/lista1/prog1.poti)" = "IFRN"
+          # A segunda execução usa o arquivo de classes criado na primeira
+          for vez in 1 2; do
+            test "$(jar/potigol exemplos/lista1/prog1.poti 2>&1)" = "IFRN"
+          done
+          ls ~/.cache/potigol/*.jsa
+      - uses: actions/upload-artifact@v7
+        with:
+          name: potigol.jar
+          path: jar/potigol.jar
+
+  windows:
+    needs: testes
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: actions/download-artifact@v8
+        with:
+          name: potigol.jar
+          path: jar
+      - name: Execução pelo lançador
+        run: |
+          foreach ($vez in 1, 2) {
+            $saida = .\jar\potigol.bat exemplos\lista1\prog1.poti 2>&1
+            if ("$saida" -ne "IFRN") { throw "Saída inesperada: $saida" }
+          }
+          Get-Item jar\potigol-*.jsa -ErrorAction Stop

@@ -1,7 +1,7 @@
 @echo off
 title Potigol
 :loop
-java -jar %~dp0potigol.jar -w %*
+call "%~dp0potigol.bat" -w %*
 set novamente=n
 set /p novamente=Executar novamente [s/n]?:
 IF /I NOT %novamente%==s goto exitloop
