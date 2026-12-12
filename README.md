@@ -46,6 +46,9 @@ Exemplos: https://github.com/potigol/Potigol/wiki/jogos
 Um `Inteiro` vai de -2147483648 a 2147483647. Quando uma conta passa desse limite o programa continua, mas
 o Potigol avisa a linha na saída de erros. Para números maiores use `InteiroGrande`.
 
+O mesmo vale para `leia_inteiro` e `leia_real` quando o que foi digitado não é um número: o valor lido é 0,
+ou o número que houver no início do texto, e aparece um aviso.
+
 ## Listas
 
 Além de `mapeie`, `selecione`, `ordene` e `injete`, as listas têm operações prontas para os casos mais comuns:

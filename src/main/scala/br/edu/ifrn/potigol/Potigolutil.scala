@@ -273,7 +273,10 @@ object Potigolutil {
     @deprecated("Use 'inteiro'", "0.9.4") def para_inteiro: Inteiro = inteiro
     def inteiro: Inteiro = {
       if (_lista == null) 0 else
-        intRE.findPrefixOf(_lista).getOrElse(ZERO).toInt
+        intRE.findPrefixOf(_lista).getOrElse(ZERO) match {
+          case numero => numero.toIntOption.getOrElse(throw ErroExecucao(
+            s"O número $numero não cabe em um Inteiro.\nOs limites são ${Int.MinValue} e ${Int.MaxValue}."))
+        }
     }
     private[this] def naoVazio(parte: Texto): Unit =
       if (_lista.isEmpty) throw ErroExecucao(s"Um texto vazio não tem '$parte'.")
@@ -321,7 +324,7 @@ object Potigolutil {
     @deprecated("Use 'real'", "0.9.4") def para_real: Real = real
     def real: Real = {
       if (_lista == null) 0 else
-        numRE.findPrefixOf(_lista).getOrElse(ZERO).toDouble
+        numRE.findPrefixOf(_lista).flatMap(_.toDoubleOption).getOrElse(0.0)
     }
     def posição: Caractere => Inteiro = posicao
     def posiçao: Caractere => Inteiro = posicao
@@ -406,7 +409,10 @@ object Potigolutil {
   def leia_textos(n: Inteiro): Lista[Texto] = leia(n)
   def leia_textos(separador: Texto): Lista[Texto] = leia(separador)
 
-  def leia_inteiro: Inteiro = leia().inteiro
+  private[this] def inteiroLido(texto: Texto): Inteiro = Numeros.leia(texto, "inteiro", intRE)(_.inteiro)
+  private[this] def realLido(texto: Texto): Real = Numeros.leia(texto, "real", numRE)(_.real)
+
+  def leia_inteiro: Inteiro = inteiroLido(leia())
   def leia_inteiros(n: Inteiro): Lista[Inteiro] = {
     var l: Lista[Inteiro] = Lista.vazia(0) // Vazia
     while (l.tamanho < n) {
@@ -417,13 +423,13 @@ object Potigolutil {
   }
   def leia_inteiros(separador: Texto = " "): Lista[Inteiro] = {
     val l = leia(separador)._lista
-    Lista(l.map(_.inteiro))
+    Lista(l.map(inteiroLido))
   }
   @deprecated("Use 'leia_inteiro'", "0.9.4") def leia_int: Inteiro = leia_inteiro
   @deprecated("Use 'leia_inteiros'", "0.9.4") def leia_ints(n: Inteiro): Lista[Inteiro] = leia_inteiros(n)
   @deprecated("Use 'leia_inteiros'", "0.9.4") def leia_ints(separador: Texto): Lista[Inteiro] = leia_inteiros(separador)
 
-  def leia_real: Real = leia().real
+  def leia_real: Real = realLido(leia())
   @deprecated("Use 'leia_real'", "0.9.4") def leia_numero: Real = leia_real
   def leia_reais(n: Inteiro): Lista[Real] = {
     var l: Lista[Real] = Lista.vazia(0.0) // Vazia
@@ -433,7 +439,7 @@ object Potigolutil {
     l.pegue(n)
     //    Lista(((1 to n) map { _ => leia_num }).toList)
   }
-  def leia_reais(separador: Texto = " "): Lista[Real] = Lista(leia(separador)._lista.map { _.real })
+  def leia_reais(separador: Texto = " "): Lista[Real] = Lista(leia(separador)._lista.map(realLido))
   @deprecated("Use 'leia_reais'", "0.9.4") def leia_numeros(n: Inteiro): Lista[Real] = leia_reais(n)
   @deprecated("Use 'leia_reais'", "0.9.4") def leia_numeros(separador: Texto): Lista[Real] = leia_reais(separador)
   @deprecated("Use 'leia_real'", "0.9.4") def leia_num: Real = leia_real

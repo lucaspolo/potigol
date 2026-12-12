@@ -61,4 +61,31 @@ class TesteNumeros extends ProgramaSuite {
         |escreva fat(20)""".stripMargin
     assertEquals(executarComAvisos(programa), ("2432902008176640000", ""))
   }
+
+  for (
+    (funcao, entrada, valor, aviso) <- List(
+      ("leia_inteiro", "12", "12", ""),
+      ("leia_inteiro", " -12 ", "-12", ""),
+      ("leia_inteiro", "", "0", ""),
+      ("leia_inteiro", "abc", "0", "'abc' não é um número inteiro, e o valor lido foi 0."),
+      ("leia_inteiro", "12abc", "12", "'12abc' não é um número inteiro, e o valor lido foi 12."),
+      ("leia_inteiros(\" \")", "1 x 3", "[1, 0, 3]", "'x' não é um número inteiro, e o valor lido foi 0."),
+      ("leia_inteiros(2)", "1 2", "[1, 2]", ""),
+      ("leia_real", "1.5", "1.5", ""),
+      ("leia_real", "2", "2.0", ""),
+      ("leia_real", "", "0.0", ""),
+      ("leia_real", "abc", "0.0", "'abc' não é um número real, e o valor lido foi 0.0."),
+      ("leia_real", "1,5", "1.0",
+        "'1,5' não é um número real, e o valor lido foi 1.0.\nUse ponto no lugar da vírgula."),
+      ("leia_reais(\";\")", "1.5;x", "[1.5, 0.0]", "'x' não é um número real, e o valor lido foi 0.0."))
+  ) test(s"$funcao com '$entrada'") {
+    assertEquals(executarComAvisos(s"escreva $funcao", s"$entrada\n"),
+      (valor, if (aviso.isEmpty) "" else s"Aviso na linha 1: $aviso"))
+  }
+
+  test("texto com número que não cabe em um Inteiro") {
+    val saida = executar("escreva leia_inteiro", "99999999999\n")
+    assert(saida.endsWith("O número 99999999999 não cabe em um Inteiro.\n" +
+      "Os limites são -2147483648 e 2147483647.\nlinha: 1"), saida)
+  }
 }
