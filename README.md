@@ -57,6 +57,10 @@ potigol> dobro(a) + 1
 21
 ```
 
+As setas para cima e para baixo trazem as instruções anteriores, inclusive as de várias linhas, que podem ser
+editadas e executadas de novo. Ctrl+C desiste do que está sendo digitado. O histórico fica no arquivo
+````.potigol_historico````, na pasta do usuário, e continua disponível na próxima vez.
+
 Digite ````:ajuda```` para ver os comandos e ````:sair```` para terminar.
 
 ## Verificar sem executar

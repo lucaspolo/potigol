@@ -33,7 +33,7 @@ class Sessao {
 
   def execute(codigo: String): Resultado =
     try {
-      val programa = Principal.getListnerFromString(codigo.linesIterator.map(Principal.expandir(_)).mkString)
+      val programa = analise(codigo)
       val instrucoes = programa.getInstrucoes.asScala.toList
       if (instrucoes.isEmpty) Valor(()) else execute(programa, instrucoes)
     } catch {
@@ -100,6 +100,19 @@ object Sessao {
   private val PREFIXO = "Evaluator__"
   private val VALOR = "$valor"
   private val LINHAS_ANTES = 2
+
+  /** Se o código é só o começo de uma instrução. */
+  def incompleta(codigo: String): Boolean =
+    try {
+      analise(codigo)
+      false
+    } catch {
+      case _: ProgramaIncompleto          => true
+      case _: ErroSintaxe | _: IOException => false
+    }
+
+  private def analise(codigo: String): Listener =
+    Principal.getListnerFromString(codigo.linesIterator.map(Principal.expandir(_)).mkString)
 
   private def objetoDe(classe: String): String = classe.takeWhile(_ != '$')
 

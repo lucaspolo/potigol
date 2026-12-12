@@ -12,6 +12,9 @@ Compile / scalacOptions ++= Seq("-deprecation")
 Compile  / packageBin / mainClass := Some("br.edu.ifrn.potigol.Principal")
 assembly / mainClass              := Some("br.edu.ifrn.potigol.Principal")
 
+// Sem isso o Java 24 ou mais novo mostra avisos quando a JLine acessa o terminal
+assembly / packageOptions += Package.ManifestAttributes("Enable-Native-Access" -> "ALL-UNNAMED")
+
 // Caminho de saída do fat-jar do sbt-assembly
 assembly / assemblyOutputPath := file("jar/potigol.jar")
 
@@ -26,6 +29,8 @@ libraryDependencies ++= Seq(
   ("org.scala-lang" % "scala-compiler" % "2.13.16")
     .exclude("org.scala-lang.modules", "scala-xml_2.13"),
   "org.scala-lang" % "scala-reflect"  % "2.13.16",
+  // A mesma versão e a mesma variante que o scala-compiler já traz
+  "org.jline"      % "jline"          % "3.27.1" classifier "jdk8",
   "org.scalameta" %% "munit"          % "1.3.6" % Test
 )
 

@@ -11,7 +11,7 @@ class TesteInterativo extends munit.FunSuite {
     val saida = new ByteArrayOutputStream
     Potigolutil.eof = false
     Console.withOut(saida) {
-      Console.withIn(new StringReader(linhas)) { Interativo.executar("teste") }
+      Console.withIn(new StringReader(linhas)) { Interativo.executar("teste", new DigitacaoSimples) }
     }
     saida.toString("UTF-8").linesIterator.drop(2).mkString("\n").replaceAll("potigol> | {7}\\| ", "").trim
   }
