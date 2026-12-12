@@ -195,9 +195,21 @@ class Eval(target: Option[File]) {
   /**
    * same as apply[T], but does not run preprocessors.
    */
-  def applyProcessed[T](className: String, code: String, resetState: Boolean): T = {
+  def applyProcessed[T](className: String, code: String, resetState: Boolean): T =
+    load(className, code, resetState).apply().asInstanceOf[T]
+
+  private[this] def load(className: String, code: String, resetState: Boolean): () => Any = {
     val cls = compiler(wrapCodeInClass(className, code), className, resetState)
-    cls.getConstructor().newInstance().asInstanceOf[() => Any].apply().asInstanceOf[T]
+    cls.getConstructor().newInstance().asInstanceOf[() => Any]
+  }
+
+  /**
+   * Compiles the code without running it. Each call to the returned function runs it.
+   * @throws CompilerException if not Eval-able.
+   */
+  def prepare(code: String): () => Any = {
+    val processed = sourceForString(code)
+    load("Evaluator__" + uniqueId(processed), processed, resetState = true)
   }
 
   /**

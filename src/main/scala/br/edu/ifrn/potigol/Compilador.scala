@@ -60,21 +60,17 @@ class Compilador(val debug: Boolean = false, wait: Boolean = false) {
       ""
     }
     else {
-      avaliar(c) match {
-        case Success(_) =>
-          if (wait) clean()
-          try novoEval(c).apply[String](c)
+      val programa = Try(novoEval(c).prepare(c))
+      if (wait) clean()
+      programa match {
+        case Success(execute) =>
+          try execute().asInstanceOf[String]
           catch {
             // Falta de memória e de pilha não são NonFatal, mas aqui vêm do programa
             case e @ (NonFatal(_) | _: VirtualMachineError) => mostrarErroExecucao(e, codigoPotigol, cor)
           }
         case Failure(f) =>
-          if (wait) clean()
           println(codigoErro(c, f.getMessage, codigoPotigol, cor))
-          ""
-        case _ =>
-          if (wait) clean()
-          Console.err.println("erro")
           ""
       }
     }
