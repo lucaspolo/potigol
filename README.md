@@ -41,6 +41,33 @@ com ````-XX:TieredStopAtLevel=4````.
 
 Exemplos: https://github.com/potigol/Potigol/wiki/jogos
 
+## Mapas
+
+Um `Mapa` associa chaves a valores. Assim como as listas, ele é imutável: `m[chave] := valor` guarda em
+`m` um novo mapa.
+
+```
+var idades := Mapa(("Ana", 20), ("Beto", 30))
+idades["Caio"] := 25
+
+escreva idades["Ana"]              # 20
+escreva idades.obtenha("Davi", 0)  # 0, porque "Davi" não está no mapa
+
+para (nome, idade) em idades faça
+  escreva "{nome}: {idade}"
+fim
+```
+
+| Operação | Resultado |
+|---|---|
+| `m.tamanho`, `m.contém(chave)` | Quantidade de chaves e se a chave existe |
+| `m.chaves`, `m.valores`, `m.lista` | Listas com as chaves, os valores e os pares |
+| `m.atualize(chave, valor)`, `m.remova(chave)`, `m + outro` | Novo mapa |
+| `m.selecione((c, v) => ...)`, `m.mapeie((c, v) => ...)` | Novo mapa e nova lista |
+| `[("a", 1), ("b", 2)].mapa` | Mapa a partir de uma lista de pares |
+
+Para começar vazio, informe os tipos: `var m: Mapa[Texto, Inteiro] := Mapa()`.
+
 ## Editores de Código
 
 Editores de código para Potigol:

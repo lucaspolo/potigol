@@ -55,7 +55,19 @@ class TesteErros extends ProgramaSuite {
       ("tipo P\n  nome: Texto\nfim\nP(\"ok\", 4)",
         "Você forneceu mais parâmetros do que o necessário.\nColoque apenas 1.", 4),
       ("f = a => a + 1",
-        "Não consegui descobrir o tipo dos parâmetros da função.\nInforme o tipo, como em (a: Inteiro) => a + 1", 1))
+        "Não consegui descobrir o tipo dos parâmetros da função.\nInforme o tipo, como em (a: Inteiro) => a + 1", 1),
+
+      ("f(m: Mapa) = m", "'Mapa' precisa dos tipos da chave e do valor.\nPoderia ser 'Mapa[Texto, Inteiro]'?", 1),
+      ("f(m: Mapa[Texto]) = m",
+        "'Mapa' precisa dos tipos da chave e do valor.\nPoderia ser 'Mapa[Texto, Inteiro]'?", 1),
+      ("m = Mapa(\"Ana\", 20)",
+        "Cada item de um Mapa é um par com a chave e o valor.\nPoderia ser Mapa((\"Ana\", 20), (\"Beto\", 30))?", 1),
+      ("var m := Mapa()\nm[\"a\"] := 1",
+        "Não consegui descobrir o tipo do que será guardado.\nInforme o tipo ao declarar, como em: var a: Lista[Inteiro] := []", 2),
+      ("var a := []\na := 1 :: a",
+        "Não consegui descobrir o tipo do que será guardado.\nInforme o tipo ao declarar, como em: var a: Lista[Inteiro] := []", 2),
+      ("m = Mapa((\"a\", 1))\nm.maior",
+        "Valores do tipo 'Mapa[Texto,Inteiro]' não possuem o método 'maior'.", 2))
   ) test(codigo.replaceAll("\\s*\n\\s*", "; ")) {
     val saida = executar(codigo)
     assert(saida.endsWith(s"\n$mensagem\nlinha: $linha"), saida)

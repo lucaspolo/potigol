@@ -58,6 +58,7 @@ object Erros {
     val tipoIndefinido: Regex = "not found: type (\\S+).*".r
     val tipoDiferente: Regex = "type mismatch.+required: ([^|]+?) +\\|.*".r
     val parametroTipo: Regex = "(?:type|class) (\\S+) takes type parameters .*".r
+    val mapaSemTipos: Regex = "(?:(?:type|class) Mapa takes type parameters|wrong number of type arguments for Mapa).*".r
     val variavelJaExiste: Regex = "(\\S+) is already defined as variable .+".r
     val alterarValorConstante: Regex = "reassignment to val \\| (\\S+).*".r
     val valorJaDeclarado: Regex = "(\\S+) is already defined as value.*".r
@@ -87,7 +88,7 @@ object Erros {
     def semParametros(a: String): String = s"um valor $a não deve ter parametros."
   }
 
-  private[this] val pacotes: Regex = """\bbr\.edu\.ifrn\.potigol\.(?:Potigolutil|Matematica)\.""".r
+  private[this] val pacotes: Regex = """\bbr\.edu\.ifrn\.potigol\.(?:(?:Potigolutil|Matematica)\.)?""".r
   private[this] val tipos = Map(
     C.Int -> C.Inteiro, C.Double -> C.Real, C.String -> C.Texto, C.Boolean -> C.Logico,
     C.Char -> C.Caractere, "BigInt" -> "InteiroGrande", "Unit" -> "Nada")
@@ -115,7 +116,13 @@ object Erros {
       case Erro.parametroMais(b, a) => s"A função '$a' precisa de apenas $b parâmetros."
       case Erro.parametroZero(a) => Msg.parametroZero(a)
       case Erro.tipoIndefinido(a) => s"O tipo '$a' não existe.\nNão seria 'Inteiro', 'Real' ou 'Texto'?"
+      case Erro.tipoDiferente(a) if a.matches(".*\\bNothing\\b.*") =>
+        "Não consegui descobrir o tipo do que será guardado.\nInforme o tipo ao declarar, como em: var a: Lista[Inteiro] := []"
+      case Erro.tipoDiferente("(?, ?)") =>
+        "Cada item de um Mapa é um par com a chave e o valor.\nPoderia ser Mapa((\"Ana\", 20), (\"Beto\", 30))?"
       case Erro.tipoDiferente(a) => Msg.tipoErrado(tipo(a))
+      case Erro.mapaSemTipos() =>
+        "'Mapa' precisa dos tipos da chave e do valor.\nPoderia ser 'Mapa[Texto, Inteiro]'?"
       case Erro.parametroTipo(a) => s"'$a' precisa do tipo.\nPoderia ser '$a[Inteiro]' ou '$a[Texto]'?"
       case Erro.variavelJaExiste(a) => s"A variável '$a' já existe.\nSe quiser modificar o valor de '$a' use ':=' ao invés de '='."
       case Erro.alterarValorConstante(a) => s"'$a' é um valor constante, não pode ser alterado."

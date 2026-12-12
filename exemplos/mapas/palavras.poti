@@ -1,0 +1,12 @@
+# Contar quantas vezes cada palavra aparece
+escreva "Digite uma frase"
+palavras = leia_texto.minusculo.divida(" ")
+
+var total: Mapa[Texto, Inteiro] := Mapa()
+para palavra em palavras faça
+  total[palavra] := total.obtenha(palavra, 0) + 1
+fim
+
+para (palavra, vezes) em total faça
+  escreva "{palavra}: {vezes}"
+fim

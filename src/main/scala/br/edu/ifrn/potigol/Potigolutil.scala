@@ -49,6 +49,8 @@ object Potigolutil {
   type Cubo[T] = Lista[Lista[Lista[T]]]
   type Nada = Unit
   type InteiroGrande = BigInt
+  type Mapa[K, V] = br.edu.ifrn.potigol.Mapa[K, V]
+  val Mapa: br.edu.ifrn.potigol.Mapa.type = br.edu.ifrn.potigol.Mapa
   val nulo: Null = null
   var eof: Logico = false
 
@@ -114,6 +116,7 @@ object Potigolutil {
     def mutável: Vetor[T] = mutavel
     def imutável: Lista[T] = lista
     def imutavel: Lista[T] = lista
+    def mapa[K, V](implicit pares: T <:< (K, V)): Mapa[K, V] = Mapa(_lista.map(pares).toSeq: _*)
     def divida_quando(f: (T, T) => Lógico): Matriz[T] = Lista(_lista.foldRight(List.empty[Lista[T]]) { (a, b) =>
       if (b.isEmpty || f(a, b.head.head)) Lista(List(a)) :: b else (a :: b.head) :: b.tail
     })
